@@ -176,6 +176,11 @@ def export_git_evidence():
 
 
 def build_report(rows, stats, merges, samples, benchmark, figures, history):
+    notes_path = ROOT / "reflection_notes.json"
+    notes = json.loads(notes_path.read_text(encoding="utf-8")) if notes_path.exists() else {}
+    reflections_complete = notes.get("reviewed_by_student") is True and all(
+        str(notes.get(key, "")).strip() for key in ["R1_personal_debugging",
+        "R2_prior_expectation_and_explanation", "R4_observed_failure_and_design_connection"])
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle(name="BodySmall", fontName="Helvetica", fontSize=9.2,
                              leading=13, spaceAfter=7, textColor=colors.HexColor("#243247")))
@@ -187,6 +192,7 @@ def build_report(rows, stats, merges, samples, benchmark, figures, history):
     for heading in ["Heading1", "Heading2"]:
         styles[heading].textColor = colors.HexColor("#142b4d")
     complete = all(r in rows for r in RUN_IDS)
+    ready = complete and reflections_complete and history["commits"] >= 10 and history["distinct_author_days"] >= 5
     story = []
     def p(text, style="BodySmall"):
         story.append(Paragraph(text, styles[style]))
@@ -206,8 +212,9 @@ def build_report(rows, stats, merges, samples, benchmark, figures, history):
     p("Fidan Baghirova", "Heading2")
     p("Build a GPT from Scratch", "Title")
     p("Implementation, controlled experiments and reflection", "Heading2")
-    if not complete:
-        p("<b>DRAFT - training experiments are incomplete. This is not a submission-ready report.</b>")
+    if not ready:
+        p("<b>DRAFT - required experiments, personal review or multi-day history are incomplete. "
+          "This is not a submission-ready report.</b>")
     p("What was built", "Heading1")
     p("A byte-level BPE encoder, a decoder-only GPT with explicit causal attention, a reproducible training pipeline, "
       "and autoregressive inference with per-layer key/value caches. The output projection shares its weight with the token embedding. "
@@ -270,18 +277,24 @@ def build_report(rows, stats, merges, samples, benchmark, figures, history):
     else:
         p("Pending: the speed-up must be measured on the trained M checkpoint. No runtime figure is estimated or invented.")
     p("R1 - Debugging evidence", "Heading2")
-    p("A regression test exposed an exact-threshold error in nucleus sampling: when the first token already reached "
+    if notes.get("R1_personal_debugging"):
+        p(escape(notes["R1_personal_debugging"]))
+    else:
+        p("A regression test exposed an exact-threshold error in nucleus sampling: when the first token already reached "
       "the requested probability mass, the original comparison kept an unnecessary extra token. "
       "The test test_nucleus_exact_boundary failed before commit <b>0d90294</b> and passed after it. "
       "The fix removes entries after the first cumulative mass greater than or equal to the threshold. "
-      "This is an observed implementation bug; the student should confirm their own most time-consuming issue before submission.")
+          "This is an observed implementation bug; the student should confirm their own most time-consuming issue before submission.")
     p("R2 - Most surprising result", "Heading2")
     if complete:
         base = float(rows["M"]["best_val_loss"])
         chosen = max(["A1", "A2", "A3", "A4", "A5"], key=lambda r: abs(float(rows[r]["best_val_loss"]) - base))
         p(f"The largest absolute ablation difference is {chosen}: {float(rows[chosen]['best_val_loss']):.4f}, "
-          f"versus M: {base:.4f} (runs.csv). This is an evidence-based candidate for discussion; "
-          "the student's prior expectation and explanation must be supplied in reflection_notes.json.")
+          f"versus M: {base:.4f} (runs.csv).")
+        if notes.get("R2_prior_expectation_and_explanation"):
+            p(escape(notes["R2_prior_expectation_and_explanation"]))
+        else:
+            p("Personal explanation pending: supply the prior expectation and explanation in reflection_notes.json.")
     else:
         p("Pending: an actual surprising result and explanation require completed experiments; no personal reaction is fabricated.")
     p("R3 - Largest single-change effect", "Heading2")
@@ -300,8 +313,12 @@ def build_report(rows, stats, merges, samples, benchmark, figures, history):
     if samples:
         p(f"The three real samples in samples.txt use run L's best checkpoint at step {samples[0]['checkpoint_step']}, "
           "temperature 0.8 and 120 new tokens each. Seeds and token IDs are recorded in logs/samples.csv. "
-          "Read all three samples and supply an observed failure pattern in reflection_notes.json. "
-          "A short context can limit long-range speaker and topic consistency, but this explanation should be linked to an actual sample.")
+          "These files preserve the exact continuation IDs so the decoded samples can be verified.")
+        if notes.get("R4_observed_failure_and_design_connection"):
+            p(escape(notes["R4_observed_failure_and_design_connection"]))
+        else:
+            p("Personal analysis pending: read all samples and supply an observed failure pattern and design connection "
+              "in reflection_notes.json.")
     else:
         p("Pending: L has no trained checkpoint. samples.txt explicitly records the missing samples. "
           "No untrained output is presented as a trained-model result.")
@@ -313,14 +330,7 @@ def build_report(rows, stats, merges, samples, benchmark, figures, history):
       "logs/tokenizer_merges.csv. Early merges favor repeated English character pairs and whitespace combinations "
       "because these maximize adjacent-pair counts in the training prefix. Equal counts are resolved lexicographically, "
       "independently of the pair's first occurrence.")
-    notes_path = ROOT / "reflection_notes.json"
-    notes = json.loads(notes_path.read_text(encoding="utf-8")) if notes_path.exists() else {}
-    if any(notes.values()):
-        p("Student reflection notes", "Heading2")
-        for key, value in notes.items():
-            if value:
-                p(f"<b>{escape(key)}</b>: {escape(str(value))}")
-    else:
+    if not reflections_complete:
         p("Personal review pending: R1 must reflect the student's debugging experience, R2 their prior expectation, "
           "and R4 an observed sample failure. Update reflection_notes.json after inspecting the actual results.", "SmallNote")
     def footer(canvas, doc):
@@ -329,7 +339,7 @@ def build_report(rows, stats, merges, samples, benchmark, figures, history):
         canvas.line(18*mm, 16*mm, 192*mm, 16*mm)
         canvas.setFont("Helvetica", 8)
         canvas.setFillColor(colors.HexColor("#617086"))
-        canvas.drawString(18*mm, 11*mm, "Fidan Baghirova | HW1 | " + ("DRAFT" if not complete else "Review copy"))
+        canvas.drawString(18*mm, 11*mm, "Fidan Baghirova | HW1 | " + ("DRAFT" if not ready else "Reviewed report"))
         canvas.drawRightString(192*mm, 11*mm, str(doc.page))
         canvas.restoreState()
     document = SimpleDocTemplate(str(ROOT / "report.pdf"), pagesize=(210*mm, 297*mm),
@@ -351,10 +361,11 @@ def main():
     figures = make_figures(rows)
     history = export_git_evidence()
     complete = build_report(rows, stats, merges, samples, benchmark, figures, history)
+    notes = json.loads((ROOT / "reflection_notes.json").read_text(encoding="utf-8"))
     status = {"experiments_complete": complete, "missing_runs": [r for r in RUN_IDS if r not in rows],
               "samples_ready": bool(samples), "benchmark_ready": bool(benchmark),
               "git_history": history,
-              "personal_reflections_reviewed": False,
+              "personal_reflections_reviewed": notes.get("reviewed_by_student") is True,
               "submission_ready": False}
     (ROOT / "output/status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(status, indent=2), flush=True)

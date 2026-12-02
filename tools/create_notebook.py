@@ -44,13 +44,10 @@ if not (ROOT / 'model.py').exists():
 os.chdir(ROOT)
 # Restore the real development history, preserving original dates and authors.
 if not (ROOT / '.git').exists():
-    subprocess.run(['git', 'init'], check=True)
+    subprocess.run(['git', 'init', '-b', 'master'], check=True)
     subprocess.run(['git', 'fetch', 'development_history.bundle',
-                    'refs/heads/master:refs/heads/master'], check=True)
-    subprocess.run(['git', 'symbolic-ref', 'HEAD', 'refs/heads/master'], check=True)
-    subprocess.run(['git', 'reset', '--mixed', 'HEAD'], check=True)
-    # This .gitignore is intentionally absent from the final homework ZIP.
-    (ROOT / '.gitignore').write_text('data/\\ncheckpoints/\\noutput/\\ntmp/\\n__pycache__/\\n*.pyc\\n*.bundle\\n')
+                    'refs/heads/master'], check=True)
+    subprocess.run(['git', 'reset', '--mixed', 'FETCH_HEAD'], check=True)
 print(ROOT)
 """),
         nbf.new_code_cell("""# Colab already supplies a CUDA-capable PyTorch; keep that installation.

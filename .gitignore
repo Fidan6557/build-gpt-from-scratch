@@ -6,4 +6,5 @@ checkpoints/
 tmp/
 output/
 *.zip
+*.bundle
 

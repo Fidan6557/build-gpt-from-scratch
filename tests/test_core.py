@@ -1,6 +1,7 @@
 """Independent interface, algorithm and training regression checks."""
 
 import contextlib
+from collections import Counter
 import csv
 import io
 import json
@@ -45,6 +46,29 @@ class TokenizerTests(unittest.TestCase):
     def test_exhausted_corpus_is_explicit(self):
         with self.assertRaises(ValueError):
             BPETokenizer().train("a", 257)
+
+    def test_vectorized_bpe_matches_plain_reference(self):
+        rng = np.random.default_rng(29)
+        for _ in range(15):
+            text = "".join(chr(97 + int(i)) for i in rng.integers(0, 4, size=90))
+            ids, expected = list(text.encode()), []
+            for token in range(256, 268):
+                counts = Counter(zip(ids, ids[1:]))
+                pair = min(counts, key=lambda p: (-counts[p], p))
+                expected.append(pair)
+                merged, pos = [], 0
+                while pos < len(ids):
+                    if pos + 1 < len(ids) and tuple(ids[pos:pos+2]) == pair:
+                        merged.append(token)
+                        pos += 2
+                    else:
+                        merged.append(ids[pos])
+                        pos += 1
+                ids = merged
+            tok = BPETokenizer()
+            tok.train(text, 268)
+            self.assertEqual(tok.merges, expected)
+            self.assertEqual(tok.encode(text), ids)
 
 
 class ModelTests(unittest.TestCase):

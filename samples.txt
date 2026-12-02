@@ -1,0 +1,2 @@
+PENDING: run L has not been trained. No generated samples are claimed.
+tools/build_artifacts.py will write three real 120-token samples at temperature 0.8.

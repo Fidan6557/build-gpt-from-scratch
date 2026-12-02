@@ -101,7 +101,7 @@ def export_workspace():
     bundle = output / "development_history.bundle"
     subprocess.run(["git", "bundle", "create", str(bundle), "--all"], cwd=ROOT, check=True)
     destination = output / f"{NAME}_workspace.zip"
-    allowed = FILES + ["README.md", "REQUIREMENTS_AUDIT.md", "requirements.txt", "reflection_notes.json",
+    allowed = FILES + [".gitignore", "README.md", "REQUIREMENTS_AUDIT.md", "requirements.txt", "reflection_notes.json",
                        "HW1_Fidan_Baghirova_Colab.ipynb"]
     with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as archive:
         for name in allowed:

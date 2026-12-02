@@ -1,0 +1,2 @@
+merge_count,train_chars,val_chars,val_bytes,val_tokens,val_bytes_per_token
+768,1003854,111540,111540,46683,2.3893065998329157
