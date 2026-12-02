@@ -18,7 +18,7 @@ def filter_logits(logits, top_k=None, top_p=None):
             raise ValueError("top_p must be in (0, 1]")
         values, indices = torch.sort(logits, descending=True, dim=-1)
         cumulative = F.softmax(values, dim=-1).cumsum(dim=-1)
-        remove = cumulative > top_p
+        remove = cumulative >= top_p
         # Keep the token that crosses p, so the kept mass is at least p.
         remove[..., 1:] = remove[..., :-1].clone()
         remove[..., 0] = False

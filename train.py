@@ -231,9 +231,8 @@ def train(config, root, device="auto", resume=False, overwrite=False):
     train_losses = []
     print(f'{config["run_id"]}: {model.num_params():,} parameters on {device}', flush=True)
     for step in range(start_step + 1, config["max_steps"] + 1):
-        # Schedule includes both endpoints: first update at zero, final at min LR.
-        schedule_step = 0 if step == 1 else step
-        lr = learning_rate(schedule_step, config)
+        # A completed-step log row n records the LR of update n-1.
+        lr = learning_rate(step - 1, config)
         for group in optimizer.param_groups:
             group["lr"] = lr
         x, y = sample_batch(train_ids, config["block_size"], config["batch_size"], train_rng, device)
