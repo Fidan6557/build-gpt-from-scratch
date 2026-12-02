@@ -211,6 +211,8 @@ def train(config, root, device="auto", resume=False, overwrite=False):
             if reader.fieldnames != LOG_COLUMNS:
                 raise ValueError("Evaluation log has an unexpected schema")
             rows = [r for r in reader if int(r["step"]) <= start_step]
+        if state.get("log_row") and (not rows or int(rows[-1]["step"]) < start_step):
+            rows.append(state["log_row"])
         with log_path.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.DictWriter(stream, fieldnames=LOG_COLUMNS)
             writer.writeheader()
@@ -224,6 +226,13 @@ def train(config, root, device="auto", resume=False, overwrite=False):
             for p in [last_path, best_path]:
                 p.unlink(missing_ok=True)
     if start_step >= config["max_steps"]:
+        if "final_train_loss" in state:
+            elapsed = state["elapsed"]
+            write_run(root, {**{k: config[k] for k in RUN_COLUMNS if k in config},
+                "params": model.num_params(), "best_val_loss": best,
+                "final_train_loss": state["final_train_loss"],
+                "tokens_per_sec": start_step * config["batch_size"] * config["block_size"] / elapsed,
+                "wall_time_min": elapsed / 60})
         print(f'{config["run_id"]}: already complete', flush=True)
         return
     model.train()
@@ -263,12 +272,15 @@ def train(config, root, device="auto", resume=False, overwrite=False):
             improved = math.isfinite(val_loss) and val_loss < best
             if improved:
                 best = val_loss
+            log_row = dict(zip(LOG_COLUMNS, [step, train_loss, val_loss, lr,
+                step * config["batch_size"] * config["block_size"]]))
             payload = {"model": model.state_dict(), "model_config": asdict(model_config),
                 "training_config": config, "optimizer": optimizer.state_dict(), "step": step,
                 "best_val_loss": best, "elapsed": elapsed, "data_meta": data_meta,
                 "train_rng": train_rng.get_state(), "val_rng": val_rng.get_state(),
                 "torch_rng": torch.get_rng_state(), "cuda_rng":
-                torch.cuda.get_rng_state_all() if device.type == "cuda" else None}
+                torch.cuda.get_rng_state_all() if device.type == "cuda" else None,
+                "final_train_loss": train_loss, "log_row": log_row}
             save_checkpoint(last_path, payload)
             if improved:
                 save_checkpoint(best_path, payload)

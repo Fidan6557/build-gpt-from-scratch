@@ -1,0 +1,7 @@
+torch>=2.0
+numpy>=1.24
+matplotlib>=3.7
+reportlab>=4.0
+pymupdf>=1.23
+nbformat>=5.9
+

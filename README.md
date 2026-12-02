@@ -1,0 +1,52 @@
+# HW1 - Fidan Baghirova
+
+Bu qovluqda tapşırığın kodu, 8 rəsmi konfiqurasiya, avtomatik testlər və real nəticələrdən hesabat yaradan vasitələr var. PDF-dəki 5 ağ-fonda-ağ gizli təlimat tətbiq edilməyib. Ətraflı yoxlama `REQUIREMENTS_AUDIT.md` faylındadır.
+
+**Hazırkı vəziyyət:** kod yoxlanılıb; tokenizer və bigram real Tiny Shakespeare korpusunda hazırlanır/hazırlanıb. S/M/L/A1-A5 tam təlimləri hələ icra edilməyib. `report.pdf` açıq şəkildə qaralama kimi işarələnir. Nəticə və nümunələr uydurulmur. Bu vəziyyətdə işi yekun təqdimat kimi göndərməyin.
+
+## Colab/T4 ilə tamamlamaq
+
+1. `HW1_Fidan_Baghirova_Colab.ipynb` faylını Google Colab-da açın.
+2. Runtime > Change runtime type > **T4 GPU** seçin.
+3. Notebook-un ilk bölməsində hazırlanan `output/HW1_Fidan_Baghirova_workspace.zip` arxivini yükləyin. Bu, iş qovluğunun ehtiyat nüsxəsidir; yekun təqdimat arxivi deyil.
+4. Hüceyrələri ardıcıllıqla icra edin. Notebook mənbələri çıxarır, real Git tarixçəsini bərpa edir, testləri işlədir, baseline və 8 tam təlimi aparır, nəticələrdən qrafiklər/3 nümunə/benchmark/hesabat yaradır. Rəsmi konfiqurasiyalarda `max_steps=3000` saxlanılır.
+5. Sessiya kəsilərsə, Drive-da saxlanan eyni qovluğu seçib təlim hüceyrəsini yenidən icra edin. Son qiymətləndirmə checkpoint-indən davam edir. Yekun arxivə dataset/checkpoint daxil edilmir.
+6. Faktiki nəticələri və kodu nəzərdən keçirin. `reflection_notes.json` faylında R1, R2 və R4 üçün şəxsi cavablarınızı yazın; hər cavab öz run/log/commit sübutuna istinad etməlidir. Yalnız baxışdan sonra `reviewed_by_student=true` edin və `ai_disclosure.md`-də baxış vəziyyətini dürüst yeniləyin.
+7. Hesabatı yenidən yaradın, səhifə sayını və görünüşü yoxlayın. Ən azı 10 həqiqi commit və 5 müxtəlif iş günü tələbi yerinə yetirildikdən sonra final arxiv əmri işləyəcək.
+
+## Lokal əmrlər
+
+Python 3.10+ lazımdır. GPU üçün əvvəlcə platformanıza uyğun PyTorch qurun; qalan paketləri `pip install -r requirements.txt` ilə quraşdırın.
+
+```powershell
+python -m unittest discover -s tests -v
+python bigram.py
+python train.py --config configs/M.json
+python train.py --config configs/M.json --resume
+python tools/run_experiments.py --device cuda
+python tools/build_artifacts.py --device cuda
+python tools/package_submission.py
+```
+
+Yalnız CPU-da bütün təcrübələri şüurlu şəkildə işə salmaq üçün:
+
+```powershell
+python tools/run_experiments.py --device cpu --threads 4
+```
+
+CPU ölçməsində M modelinin ilkin 5 addımı üzrə orta müddət təxminən 1.2 saniyə/addım olub. Bu inkişaf ölçməsidir, tələb edilən inference benchmark deyil. Tam 8 təcrübə qiymətləndirmələrlə birlikdə saatlarla çəkə bilər.
+
+## Texniki qeydlər
+
+- A4 sualı: dropout-u silmək M ilə müqayisədə train/validation fərqini necə dəyişir?
+- A5 sualı: eyni parametr sayı və genişlikdə bir attention head bir neçə head-dən necə fərqlənir?
+- `GPT.forward(idx, targets=None)` adi halda `(logits, loss)` qaytarır; cache üçün əlavə keyword arqumentləri var.
+- `generate` prompt+çıxış üçün `block_size` limitini yoxlayır. Boş prompt-a gizli başlanğıc tokeni əlavə etmir; aydın xəta verir.
+- Etibarsız UTF-8 generasiya baytları göstərilərkən replacement decoding edilir; bütün etibarlı mətnlər üçün `decode(encode(text)) == text` qorunur.
+- Log addımı `n`, bitmiş `n` update deməkdir; `lr` həmin son update-in, yəni sıfırdan sayılan `n-1` indeksinin dəyəridir. İlk update 0 LR-dən başlayır.
+- `train_loss` son qiymətləndirmədən bəri optimizasiya batch-lərinin orta loss-udur. `tokens_per_sec` təlim tokenlərini sayır, qiymətləndirmə/checkpoint vaxtını daxil edir, dataset hazırlığını daxil etmir.
+- `checkpoints/`, `data/`, `output/` və `tmp/` Git-ə və yekun təqdimat ZIP-inə daxil deyil. Colab mənbə arxivi yalnız tələb olunan kiçik artefaktları və inkişaf vasitələrini daşıyır.
+- Son `.zip` adı və daxili qovluq adı `HW1_Fidan_Baghirova` olacaq. Final yoxlama tamamlanmamış nəticələri, şəxsi refleksiya boşluqlarını və 5 günlük Git tarixçəsinin çatışmamasını xəta kimi göstərir.
+
+Notebook yalnız istifadəçi Colab-da işlədikdə Drive-a yaza bilər. Burada Drive-a giriş edildiyi və ya GPU təliminin artıq baş verdiyi iddia edilmir.
+
