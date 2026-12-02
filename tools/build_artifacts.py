@@ -362,11 +362,14 @@ def main():
     history = export_git_evidence()
     complete = build_report(rows, stats, merges, samples, benchmark, figures, history)
     notes = json.loads((ROOT / "reflection_notes.json").read_text(encoding="utf-8"))
+    from tools.package_submission import validate
+    remaining = validate()
     status = {"experiments_complete": complete, "missing_runs": [r for r in RUN_IDS if r not in rows],
               "samples_ready": bool(samples), "benchmark_ready": bool(benchmark),
               "git_history": history,
               "personal_reflections_reviewed": notes.get("reviewed_by_student") is True,
-              "submission_ready": False}
+              "submission_ready": not remaining,
+              "remaining_requirements": remaining}
     (ROOT / "output/status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(status, indent=2), flush=True)
 

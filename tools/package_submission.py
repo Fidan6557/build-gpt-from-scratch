@@ -86,7 +86,7 @@ def validate():
             if len(doc) > 4:
                 errors.append(f"Report has {len(doc)} pages; main report limit is 4")
             text = "\n".join(p.get_text() for p in doc)
-            first_line = doc[0].get_text().splitlines()[0]
+            first_line = doc[0].get_text(sort=True).splitlines()[0]
             if first_line.strip() != "Fidan Baghirova":
                 errors.append("Report must start with the student's full name")
             if re.search(r"\b(pending|DRAFT)\b", text, re.IGNORECASE):
