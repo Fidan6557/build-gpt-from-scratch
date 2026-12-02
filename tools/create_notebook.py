@@ -1,0 +1,102 @@
+"""Create the Colab execution companion; no model output is pre-populated."""
+
+from pathlib import Path
+
+import nbformat
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main():
+    nbf = nbformat.v4
+    cells = [
+        nbf.new_markdown_cell("""# HW1 - Fidan Baghirova
+
+This notebook runs the actual eight 3000-step experiments on a Colab T4, then builds evidence-based artifacts. It contains no fabricated or precomputed GPT results.
+
+Choose **Runtime > Change runtime type > T4 GPU**. Run the cells in order. A Google Drive folder stores resumable checkpoints. Authorizing Drive and uploading the workspace happen only when you run the relevant cell.
+
+The final ZIP will remain blocked until real multi-day Git history and personal reflection requirements are complete. Do not backdate commits. `README.md` explains all remaining work.
+"""),
+        nbf.new_code_cell("""from google.colab import drive, files
+from pathlib import Path
+import os, subprocess, sys, zipfile
+
+drive.mount('/content/drive')
+WORKSPACE = Path('/content/drive/MyDrive/HW1_Fidan_Baghirova_work')
+ROOT = WORKSPACE / 'HW1_Fidan_Baghirova'
+WORKSPACE.mkdir(parents=True, exist_ok=True)
+
+if not (ROOT / 'model.py').exists():
+    print('Upload HW1_Fidan_Baghirova_workspace.zip')
+    uploaded = files.upload()
+    choices = [name for name in uploaded if name.endswith('_workspace.zip')]
+    if len(choices) != 1:
+        raise ValueError('Upload exactly one workspace ZIP.')
+    with zipfile.ZipFile(choices[0]) as archive:
+        base = WORKSPACE.resolve()
+        for entry in archive.infolist():
+            target = (base / entry.filename).resolve()
+            if not target.is_relative_to(base):
+                raise ValueError('Unsafe archive path')
+        archive.extractall(WORKSPACE)
+
+os.chdir(ROOT)
+# Restore the real development history, preserving original dates and authors.
+if not (ROOT / '.git').exists():
+    subprocess.run(['git', 'init'], check=True)
+    subprocess.run(['git', 'fetch', 'development_history.bundle',
+                    'refs/heads/master:refs/heads/master'], check=True)
+    subprocess.run(['git', 'symbolic-ref', 'HEAD', 'refs/heads/master'], check=True)
+    subprocess.run(['git', 'reset', '--mixed', 'HEAD'], check=True)
+    # This .gitignore is intentionally absent from the final homework ZIP.
+    (ROOT / '.gitignore').write_text('data/\\ncheckpoints/\\noutput/\\ntmp/\\n__pycache__/\\n*.pyc\\n*.bundle\\n')
+print(ROOT)
+"""),
+        nbf.new_code_cell("""# Colab already supplies a CUDA-capable PyTorch; keep that installation.
+subprocess.run([sys.executable, '-m', 'pip', 'install', '-q',
+                'numpy', 'matplotlib', 'reportlab', 'pymupdf', 'nbformat'], check=True)
+import torch
+assert torch.cuda.is_available(), 'Select T4 GPU in Runtime settings, then reconnect.'
+print(torch.cuda.get_device_name(0))
+subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-v'], check=True)
+"""),
+        nbf.new_markdown_cell("""## Train and measure
+
+This is the long-running cell. It uses the untouched official configs. Checkpoints and CSV logs remain in Drive; rerunning resumes from the latest saved evaluation. Keep failed runs as evidence. Timings and samples are generated from actual trained checkpoints.
+"""),
+        nbf.new_code_cell("""subprocess.run([sys.executable, 'tools/run_experiments.py', '--device', 'cuda'], check=True)
+"""),
+        nbf.new_markdown_cell("""## Review and personal reflection
+
+Inspect `runs.csv`, the plots and `samples.txt`. Open `reflection_notes.json` in the Colab file browser and fill in your own answers. Each must cite your run/log/commit evidence. Set `reviewed_by_student` to true only after reviewing and understanding the work. Update `ai_disclosure.md` honestly. Make real commits during work on at least five different days; this notebook does not fabricate history.
+
+Rerun the next cell after editing notes. Inspect all report pages for layout and numerical consistency before trying final packaging.
+"""),
+        nbf.new_code_cell("""subprocess.run([sys.executable, 'tools/build_artifacts.py', '--device', 'cuda'], check=True)
+from IPython.display import display, Image, IFrame
+display(Image(filename=str(ROOT / 'output/figures/validation_curves.png')))
+display(Image(filename=str(ROOT / 'output/figures/scaling.png')))
+import fitz
+doc = fitz.open(ROOT / 'report.pdf')
+print('Report pages:', len(doc))
+assert len(doc) <= 4, 'Shorten personal notes to keep the main report within four pages.'
+for page in doc:
+    display(Image(data=page.get_pixmap(matrix=fitz.Matrix(1.2, 1.2)).tobytes('png')))
+doc.close()
+"""),
+        nbf.new_code_cell("""# This refuses incomplete requirements instead of creating a misleading final ZIP.
+subprocess.run([sys.executable, 'tools/package_submission.py'], check=True)
+files.download(str(ROOT / 'output/HW1_Fidan_Baghirova.zip'))
+"""),
+    ]
+    notebook = nbf.new_notebook(cells=cells, metadata={
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python", "version": "3.10"},
+        "accelerator": "GPU", "colab": {"name": "HW1_Fidan_Baghirova_Colab.ipynb"}})
+    nbformat.write(notebook, ROOT / "HW1_Fidan_Baghirova_Colab.ipynb")
+
+
+if __name__ == "__main__":
+    main()
+

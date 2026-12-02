@@ -65,7 +65,8 @@ def prepare_data(root):
     tokenizer = BPETokenizer()
     tokenizer.train(train_text, 1024)
     tokenizer.save(str(tokenizer_path))
-    train_ids = np.array(tokenizer.encode(train_text), dtype=np.int64)
+    # Training already applied exactly these merges to the training byte stream.
+    train_ids = np.array(tokenizer._training_ids, dtype=np.int64)
     val_ids = np.array(tokenizer.encode(val_text), dtype=np.int64)
     np.save(train_path, train_ids)
     np.save(val_path, val_ids)
