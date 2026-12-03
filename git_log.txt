@@ -1,0 +1,167 @@
+commit 6a5b2808ed3aa1189d1ca335f64e3dd7abbab53e
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-04 01:19:50 +0400
+
+    Prepare Colab runs with device preflight and robust disconnect recovery
+
+ HW1_Fidan_Baghirova_Colab.ipynb | 55 +++++++++++++++++++++++++++++++----------
+ README.md                       | 15 +++++++----
+ tests/test_core.py              | 52 ++++++++++++++++++++++++++++++++++++++
+ tools/build_artifacts.py        |  2 ++
+ tools/create_notebook.py        | 23 ++++++++++++++---
+ tools/preflight.py              | 51 ++++++++++++++++++++++++++++++++++++++
+ tools/run_experiments.py        | 34 +++++++++++++++++++++++--
+ train.py                        |  9 +++++++
+ 8 files changed, 217 insertions(+), 24 deletions(-)
+
+commit b0b930f981bce14872b9131dd41ebb1e45054fd1
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:23:43 +0400
+
+    Preserve binary artifact bytes in Git and portable workspaces
+
+ .gitattributes              |   5 +++++
+ report.pdf                  | Bin 74094 -> 74095 bytes
+ tools/package_submission.py |   2 +-
+ 3 files changed, 6 insertions(+), 1 deletion(-)
+
+commit 77ca5a6ac2b58256ff82d2cd08a25454c04160ee
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:23:15 +0400
+
+    Render and verify four-page draft; check final report name in visual reading order
+
+ report.pdf                  | Bin 0 -> 74094 bytes
+ tools/build_artifacts.py    |   5 ++++-
+ tools/package_submission.py |   2 +-
+ 3 files changed, 5 insertions(+), 2 deletions(-)
+
+commit 3f8d765dde407a6265af995e6e9713c8e535cf01
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:22:04 +0400
+
+    Verify vectorized merges, preserve real baseline evidence and refine report review flow
+
+ .gitignore                      |    1 +
+ HW1_Fidan_Baghirova_Colab.ipynb |   25 +-
+ logs/git_history.csv            |    2 +
+ logs/tokenizer_merges.csv       |   11 +
+ logs/tokenizer_stats.csv        |    2 +
+ runs.csv                        |    2 +
+ samples.txt                     |    2 +
+ tests/test_core.py              |   24 +
+ tokenizer.json                  | 3077 +++++++++++++++++++++++++++++++++++++++
+ tools/build_artifacts.py        |   47 +-
+ tools/create_notebook.py        |    9 +-
+ tools/package_submission.py     |    2 +-
+ 12 files changed, 3165 insertions(+), 39 deletions(-)
+
+commit 86bf38d11210a10ef415d189f84637b3c9786a20
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:19:28 +0400
+
+    Accelerate exact BPE and provide resumable Colab handoff with strict final packaging
+
+ HW1_Fidan_Baghirova_Colab.ipynb | 158 ++++++++++++++++++++++++++++++++++++++++
+ tokenizer.py                    |  49 ++++++++-----
+ tools/create_notebook.py        | 102 ++++++++++++++++++++++++++
+ tools/package_submission.py     | 148 +++++++++++++++++++++++++++++++++++++
+ train.py                        |   3 +-
+ 5 files changed, 439 insertions(+), 21 deletions(-)
+
+commit d12b6325b3d7357ef234f636a4be5c86f36da4de
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:17:24 +0400
+
+    Document excluded traps, honest disclosure and remaining submission requirements
+
+ README.md             | 52 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ REQUIREMENTS_AUDIT.md | 41 ++++++++++++++++++++++++++++++++++++++++
+ ai_disclosure.md      | 17 +++++++++++++++++
+ reflection_notes.json |  7 +++++++
+ requirements.txt      |  7 +++++++
+ train.py              | 14 +++++++++++++-
+ 6 files changed, 137 insertions(+), 1 deletion(-)
+
+commit 639a656c90a8b24a07be47ca513c7d2e455d05b5
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:16:12 +0400
+
+    Automate experiments and build traceable draft reports without fabricated results
+
+ tools/build_artifacts.py | 365 +++++++++++++++++++++++++++++++++++++++++++++++
+ tools/run_experiments.py |  46 ++++++
+ 2 files changed, 411 insertions(+)
+
+commit 0d90294fe9a9d80f2d3d8a0bd0d397c6693a8a75
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:13:58 +0400
+
+    Fix nucleus equality boundary and use consistent zero-based LR updates
+
+ generate.py | 2 +-
+ train.py    | 5 ++---
+ 2 files changed, 3 insertions(+), 4 deletions(-)
+
+commit cab4e78d30b869dea489c2015858d33d1a457383
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:13:56 +0400
+
+    Add correctness and resume tests; expose exact nucleus-threshold failure
+
+ tests/test_core.py | 191 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 191 insertions(+)
+
+commit 719f6d7daf39c690f009fe9e57d397bca3b7b057
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:12:16 +0400
+
+    Add eight controlled experiment configs and smoothed bigram baseline
+
+ bigram.py       | 56 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ configs/A1.json | 15 +++++++++++++++
+ configs/A2.json | 15 +++++++++++++++
+ configs/A3.json | 15 +++++++++++++++
+ configs/A4.json | 15 +++++++++++++++
+ configs/A5.json | 15 +++++++++++++++
+ configs/L.json  | 15 +++++++++++++++
+ configs/M.json  | 15 +++++++++++++++
+ configs/S.json  | 15 +++++++++++++++
+ 9 files changed, 176 insertions(+)
+
+commit aa41c692c3360fdcdeaeba415b2a0e5b774f2754
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:11:52 +0400
+
+    Add seeded training, fixed-schema evidence, checkpoints and dataset cache
+
+ train.py | 312 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 312 insertions(+)
+
+commit 3b4c2367ec7f29c8663095dff1f9c4cf1b195e74
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:10:29 +0400
+
+    Implement seeded sampling, nucleus filtering and per-layer KV generation
+
+ generate.py | 76 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 76 insertions(+)
+
+commit e98b0c1ef80cee2b12de2d70315e2f0658f09c2f
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:10:06 +0400
+
+    Add specified GPT architecture and explicit causal attention
+
+ model.py | 147 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 147 insertions(+)
+
+commit 609e3b68f06367b92974b1bdd9ec4d89647564f5
+Author: Fidan6557 <fbbagirova2006@gmail.com>
+Date:   2026-12-02 22:09:24 +0400
+
+    Implement byte BPE with lexical tie breaking and persistence
+
+ .gitignore   |  9 +++++++
+ tokenizer.py | 76 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 85 insertions(+)
