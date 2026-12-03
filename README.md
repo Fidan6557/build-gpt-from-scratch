@@ -1,17 +1,19 @@
-# HW1 - Fidan Baghirova
+# Build a GPT from Scratch
+
+[GitHub repo](https://github.com/Fidan6557/build-gpt-from-scratch) · [Colab-da aç](https://colab.research.google.com/github/Fidan6557/build-gpt-from-scratch/blob/master/HW1_Fidan_Baghirova_Colab.ipynb)
 
 Bu qovluqda tapşırığın kodu, 8 rəsmi konfiqurasiya, avtomatik testlər və real nəticələrdən hesabat yaradan vasitələr var. PDF-dəki 5 ağ-fonda-ağ gizli təlimat tətbiq edilməyib. Ətraflı yoxlama `REQUIREMENTS_AUDIT.md` faylındadır.
 
-**Hazırkı vəziyyət:** kod yoxlanılıb; tokenizer və bigram real Tiny Shakespeare korpusunda hazırlanır/hazırlanıb. S/M/L/A1-A5 tam təlimləri hələ icra edilməyib. `report.pdf` açıq şəkildə qaralama kimi işarələnir. Nəticə və nümunələr uydurulmur. Bu vəziyyətdə işi yekun təqdimat kimi göndərməyin.
+**Run üçün hazırdır:** 19 avtomatik test və CPU-da real korpusla qısa preflight yoxlaması keçir. Tokenizer təlim olunub, bigram validation loss-u `4.92612287336651` nats/token-dur (`runs.csv`). S/M/L/A1-A5 tam GPU təlimləri hələ icra edilməyib. `report.pdf` qaralamadır; yekun təhvil üçün real təlim nəticələri və şəxsi refleksiyalar lazımdır.
 
 ## Colab/T4 ilə tamamlamaq
 
-1. `HW1_Fidan_Baghirova_Colab.ipynb` faylını Google Colab-da açın.
+1. Yuxarıdakı **Colab-da aç** keçidini istifadə edin. Private repo üçün GitHub-a daxil olun. Keçid repo icazəsi tələb edərsə, alternativ olaraq [Colab](https://colab.research.google.com/)-da **File > Upload notebook** seçib `HW1_Fidan_Baghirova_Colab.ipynb` faylını açın.
 2. Runtime > Change runtime type > **T4 GPU** seçin.
 3. Notebook-un ilk bölməsində hazırlanan `output/HW1_Fidan_Baghirova_workspace.zip` arxivini yükləyin. Bu, iş qovluğunun ehtiyat nüsxəsidir; yekun təqdimat arxivi deyil.
-4. Hüceyrələri ardıcıllıqla icra edin. Notebook mənbələri çıxarır, real Git tarixçəsini bərpa edir, testləri işlədir, baseline və 8 tam təlimi aparır, nəticələrdən qrafiklər/3 nümunə/benchmark/hesabat yaradır. Rəsmi konfiqurasiyalarda `max_steps=3000` saxlanılır.
+4. **Runtime > Run all** seçin. İlk hüceyrədə Drive icazəsini verin və tələb olunanda iş arxivini seçin. Notebook mənbələri çıxarır, real Git tarixçəsini bərpa edir, testləri və qısa GPU preflight yoxlamasını işlədir, baseline və 8 tam təlimi aparır, nəticələrdən qrafiklər/3 nümunə/benchmark/hesabat yaradır. Rəsmi konfiqurasiyalarda `max_steps=3000` saxlanılır.
 5. Sessiya kəsilərsə, Drive-da saxlanan eyni qovluğu seçib təlim hüceyrəsini yenidən icra edin. Son qiymətləndirmə checkpoint-indən davam edir. Yekun arxivə dataset/checkpoint daxil edilmir.
-6. Faktiki nəticələri və kodu nəzərdən keçirin. `reflection_notes.json` faylında R1, R2 və R4 üçün şəxsi cavablarınızı yazın; hər cavab öz run/log/commit sübutuna istinad etməlidir. Yalnız baxışdan sonra `reviewed_by_student=true` edin və `ai_disclosure.md`-də baxış vəziyyətini dürüst yeniləyin.
+6. **Download the real results** hüceyrəsi nəticəli iş arxivini endirir; şəxsi refleksiyalar bitməsə də loglar və hesabatı ala bilərsiniz. Faktiki nəticələri və kodu nəzərdən keçirin. `reflection_notes.json` faylında R1, R2 və R4 üçün şəxsi cavablarınızı yazın; hər cavab öz run/log/commit sübutuna istinad etməlidir. Yalnız baxışdan sonra `reviewed_by_student=true` edin və `ai_disclosure.md`-də baxış vəziyyətini dürüst yeniləyin.
 7. Hesabatı yenidən yaradın, səhifə sayını və görünüşü yoxlayın. Ən azı 10 həqiqi commit və 5 müxtəlif iş günü tələbi yerinə yetirildikdən sonra final arxiv əmri işləyəcək.
 
 ## Lokal əmrlər
@@ -20,6 +22,7 @@ Python 3.10+ lazımdır. GPU üçün əvvəlcə platformanıza uyğun PyTorch qu
 
 ```powershell
 python -m unittest discover -s tests -v
+python tools/preflight.py --device cuda
 python bigram.py
 python train.py --config configs/M.json
 python train.py --config configs/M.json --resume
@@ -49,4 +52,6 @@ CPU ölçməsində M modelinin ilkin 5 addımı üzrə orta müddət təxminən 
 - Son `.zip` adı və daxili qovluq adı `HW1_Fidan_Baghirova` olacaq. Final yoxlama tamamlanmamış nəticələri, şəxsi refleksiya boşluqlarını və 5 günlük Git tarixçəsinin çatışmamasını xəta kimi göstərir.
 
 Notebook yalnız istifadəçi Colab-da işlədikdə Drive-a yaza bilər. Burada Drive-a giriş edildiyi və ya GPU təliminin artıq baş verdiyi iddia edilmir.
+
+Colab GPU-ları mövcudluq və hesab limitlərindən asılıdır: [rəsmi Colab məlumatı](https://research.google.com/colaboratory/faq.html). GPU seçimini `Runtime > Change runtime type` menyusunda edin: [rəsmi izah](https://colab.research.google.com/notebooks/pro.ipynb).
 

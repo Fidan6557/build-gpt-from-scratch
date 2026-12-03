@@ -164,6 +164,8 @@ def validate_config(config):
 
 def train(config, root, device="auto", resume=False, overwrite=False):
     validate_config(config)
+    # Set before model arithmetic initializes cuBLAS; keep imports side-effect free.
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     root = Path(root)
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -200,6 +202,13 @@ def train(config, root, device="auto", resume=False, overwrite=False):
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         start_step, best, previous_time = state["step"], state["best_val_loss"], state["elapsed"]
+        # A disconnect can happen after the last checkpoint is saved but before
+        # its identical best-checkpoint copy is written. Recover that copy.
+        saved_row = state.get("log_row", {})
+        if saved_row.get("val_loss") == best and math.isfinite(best):
+            save_checkpoint(best_path, state)
+        elif not best_path.exists() and math.isfinite(best):
+            raise FileNotFoundError("The earlier best checkpoint is missing; restore it before resuming")
         train_rng.set_state(state["train_rng"])
         val_rng.set_state(state["val_rng"])
         torch.set_rng_state(state["torch_rng"])

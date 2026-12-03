@@ -21,6 +21,7 @@ from generate import filter_logits, generate
 from model import GPT, GPTConfig
 from tokenizer import BPETokenizer
 import train
+from tools.run_experiments import failure_recorded, header_only_run
 
 
 class TokenizerTests(unittest.TestCase):
@@ -153,6 +154,30 @@ class SamplingTests(unittest.TestCase):
 
 
 class PipelineTests(unittest.TestCase):
+    def test_header_only_interruption_can_restart_without_discarding_results(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "logs").mkdir()
+            path = root / "logs/M.csv"
+            with path.open("w", newline="") as stream:
+                csv.writer(stream).writerow(train.LOG_COLUMNS)
+            self.assertTrue(header_only_run(root, "M"))
+            with path.open("a", newline="") as stream:
+                csv.writer(stream).writerow([100, 4.5, 4.6, .0005, 409600])
+            self.assertFalse(header_only_run(root, "M"))
+
+    def test_failed_run_is_retained_only_for_matching_config(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "logs").mkdir()
+            train.write_run(root, {"run_id": "A3", "max_steps": 3000, "final_train_loss": float("nan")})
+            with (root / "logs/A3.csv").open("w", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(train.LOG_COLUMNS)
+                writer.writerow([23, "nan", "nan", .01, 23 * 4096])
+            self.assertTrue(failure_recorded(root, {"run_id": "A3", "max_steps": 3000}))
+            self.assertFalse(failure_recorded(root, {"run_id": "A3", "max_steps": 4000}))
+
     def test_lr_endpoints_and_optimizer_groups(self):
         cfg = {"warmup_steps": 200, "max_steps": 3000, "max_lr": .001}
         self.assertEqual(train.learning_rate(0, cfg), 0)
@@ -207,6 +232,33 @@ class PipelineTests(unittest.TestCase):
                 torch.testing.assert_close(one["model"][key], two["model"][key], rtol=0, atol=0)
             with (complete / "runs.csv").open(newline="") as stream:
                 self.assertEqual(csv.DictReader(stream).fieldnames, train.RUN_COLUMNS)
+
+    def test_resume_recovers_disconnect_between_last_best_and_log(self):
+        cfg = dict(run_id="recover", n_layer=1, n_head=1, n_embd=8, block_size=8,
+                   dropout=.1, batch_size=2, max_steps=2, max_lr=.001,
+                   warmup_steps=1, eval_interval=2, seed=42, ablation="none")
+        arrays = (np.arange(200, dtype=np.int64) % 17, np.arange(80, dtype=np.int64) % 17, {"test": True})
+        with tempfile.TemporaryDirectory() as folder, patch.object(train, "prepare_data", return_value=arrays):
+            root = Path(folder)
+            original = train.save_checkpoint
+            def disconnect_before_best(path, state):
+                if path.name.endswith("_best.pt"):
+                    raise InterruptedError("disconnect after saving last, before saving best/log/summary")
+                original(path, state)
+            with contextlib.redirect_stdout(io.StringIO()):
+                with patch.object(train, "save_checkpoint", side_effect=disconnect_before_best):
+                    with self.assertRaises(InterruptedError):
+                        train.train(cfg, root, "cpu")
+                self.assertFalse((root / "checkpoints/recover_best.pt").exists())
+                train.train(cfg, root, "cpu", resume=True)
+            best = torch.load(root / "checkpoints/recover_best.pt", weights_only=False)
+            last = torch.load(root / "checkpoints/recover_last.pt", weights_only=False)
+            for key in last["model"]:
+                torch.testing.assert_close(best["model"][key], last["model"][key], rtol=0, atol=0)
+            with (root / "logs/recover.csv").open(newline="") as stream:
+                self.assertEqual([int(row["step"]) for row in csv.DictReader(stream)], [2])
+            with (root / "runs.csv").open(newline="") as stream:
+                self.assertEqual([row["run_id"] for row in csv.DictReader(stream)], ["recover"])
 
 
 if __name__ == "__main__":
