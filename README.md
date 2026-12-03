@@ -8,13 +8,15 @@ Bu qovluqda tapşırığın kodu, 8 rəsmi konfiqurasiya, avtomatik testlər və
 
 ## Colab/T4 ilə tamamlamaq
 
-1. Yuxarıdakı **Colab-da aç** keçidini istifadə edin. Private repo üçün GitHub-a daxil olun. Keçid repo icazəsi tələb edərsə, alternativ olaraq [Colab](https://colab.research.google.com/)-da **File > Upload notebook** seçib `HW1_Fidan_Baghirova_Colab.ipynb` faylını açın.
+1. Yuxarıdakı **Colab-da aç** keçidini istifadə edin. Repo public-dir; mənbə kodunu götürmək üçün GitHub girişi lazım deyil.
 2. Runtime > Change runtime type > **T4 GPU** seçin.
-3. Notebook-un ilk bölməsində hazırlanan `output/HW1_Fidan_Baghirova_workspace.zip` arxivini yükləyin. Bu, iş qovluğunun ehtiyat nüsxəsidir; yekun təqdimat arxivi deyil.
-4. **Runtime > Run all** seçin. İlk hüceyrədə Drive icazəsini verin və tələb olunanda iş arxivini seçin. Notebook mənbələri çıxarır, real Git tarixçəsini bərpa edir, testləri və qısa GPU preflight yoxlamasını işlədir, baseline və 8 tam təlimi aparır, nəticələrdən qrafiklər/3 nümunə/benchmark/hesabat yaradır. Rəsmi konfiqurasiyalarda `max_steps=3000` saxlanılır.
+3. **Runtime > Run all** seçin və ilk hüceyrədə Drive icazəsini verin. Notebook birbaşa GitHub-dan `git clone` edir; ZIP yükləmək lazım deyil. Tam Git tarixçəsi də klonlanır.
+4. Sonrakı hüceyrələr testləri və qısa GPU preflight yoxlamasını işlədir, baseline və 8 tam təlimi aparır, nəticələrdən qrafiklər/3 nümunə/benchmark/hesabat yaradır. Rəsmi konfiqurasiyalarda `max_steps=3000` saxlanılır.
 5. Sessiya kəsilərsə, Drive-da saxlanan eyni qovluğu seçib təlim hüceyrəsini yenidən icra edin. Son qiymətləndirmə checkpoint-indən davam edir. Yekun arxivə dataset/checkpoint daxil edilmir.
 6. **Download the real results** hüceyrəsi nəticəli iş arxivini endirir; şəxsi refleksiyalar bitməsə də loglar və hesabatı ala bilərsiniz. Faktiki nəticələri və kodu nəzərdən keçirin. `reflection_notes.json` faylında R1, R2 və R4 üçün şəxsi cavablarınızı yazın; hər cavab öz run/log/commit sübutuna istinad etməlidir. Yalnız baxışdan sonra `reviewed_by_student=true` edin və `ai_disclosure.md`-də baxış vəziyyətini dürüst yeniləyin.
 7. Hesabatı yenidən yaradın, səhifə sayını və görünüşü yoxlayın. Ən azı 10 həqiqi commit və 5 müxtəlif iş günü tələbi yerinə yetirildikdən sonra final arxiv əmri işləyəcək.
+
+Mövcud Drive qovluğu sessiya yenidən açılanda qorunur. Kodu yeni GitHub versiyasına yeniləmək üçün təlim başlamazdan əvvəl ilk hüceyrədə `UPDATE_CODE=True` seçə bilərsiniz. `git pull --ff-only` lokal dəyişiklikləri və nəticələri üstündən yazmır; konflikt olarsa dayanır.
 
 ## Lokal əmrlər
 

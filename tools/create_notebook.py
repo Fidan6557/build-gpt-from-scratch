@@ -17,41 +17,47 @@ The homework deliverables retain the required student name.
 
 This notebook runs the actual eight 3000-step experiments on a Colab T4, then builds evidence-based artifacts. It contains no fabricated or precomputed GPT results.
 
-Choose **Runtime > Change runtime type > T4 GPU**. Run the cells in order. A Google Drive folder stores resumable checkpoints. Authorizing Drive and uploading the workspace happen only when you run the relevant cell.
+Choose **Runtime > Change runtime type > T4 GPU**, then **Runtime > Run all**. The public repository is cloned directly from GitHub. No source ZIP or GitHub login is needed. Google Drive authorization stores your resumable checkpoints.
 
 The final ZIP will remain blocked until real multi-day Git history and personal reflection requirements are complete. Do not backdate commits. `README.md` explains all remaining work.
 """),
         nbf.new_code_cell("""from google.colab import drive, files
 from pathlib import Path
-import os, subprocess, sys, zipfile
+import os, subprocess, sys
 
 drive.mount('/content/drive')
+REPO_URL = 'https://github.com/Fidan6557/build-gpt-from-scratch.git'
 WORKSPACE = Path('/content/drive/MyDrive/HW1_Fidan_Baghirova_work')
 ROOT = WORKSPACE / 'HW1_Fidan_Baghirova'
+# Keep the same source while resuming an experiment. Enable only when you want
+# to update an existing checkout before training; Git will preserve local edits.
+UPDATE_CODE = False
 WORKSPACE.mkdir(parents=True, exist_ok=True)
+git_env = dict(os.environ, GIT_TERMINAL_PROMPT='0')
 
-if not (ROOT / 'model.py').exists():
-    print('Upload HW1_Fidan_Baghirova_workspace.zip')
-    uploaded = files.upload()
-    choices = [name for name in uploaded if name.endswith('_workspace.zip')]
-    if len(choices) != 1:
-        raise ValueError('Upload exactly one workspace ZIP.')
-    with zipfile.ZipFile(choices[0]) as archive:
-        base = WORKSPACE.resolve()
-        for entry in archive.infolist():
-            target = (base / entry.filename).resolve()
-            if not target.is_relative_to(base):
-                raise ValueError('Unsafe archive path')
-        archive.extractall(WORKSPACE)
+if not (ROOT / '.git').exists():
+    if ROOT.exists() and any(ROOT.iterdir()):
+        raise RuntimeError('This folder contains files without Git history. Choose a new WORKSPACE to preserve them.')
+    subprocess.run(['git', '-c', 'credential.helper=', 'clone', REPO_URL, str(ROOT)],
+                   env=git_env, check=True)
+else:
+    origin = subprocess.run(['git', 'remote', 'get-url', 'origin'], cwd=ROOT,
+                            capture_output=True, text=True, env=git_env)
+    if origin.returncode != 0:
+        # Support Drive workspaces created by the earlier ZIP/bundle notebook.
+        subprocess.run(['git', 'remote', 'add', 'origin', REPO_URL], cwd=ROOT, check=True)
+    elif origin.stdout.strip().removesuffix('.git') != REPO_URL.removesuffix('.git'):
+        raise RuntimeError('Existing workspace belongs to a different repository. Choose another WORKSPACE.')
+    if UPDATE_CODE:
+        subprocess.run(['git', '-c', 'credential.helper=', 'pull', '--ff-only', 'origin', 'master'],
+                       cwd=ROOT, env=git_env, check=True)
 
 os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
 os.chdir(ROOT)
-# Restore the real development history, preserving original dates and authors.
-if not (ROOT / '.git').exists():
-    subprocess.run(['git', 'init', '-b', 'master'], check=True)
-    subprocess.run(['git', 'fetch', 'development_history.bundle',
-                    'refs/heads/master'], check=True)
-    subprocess.run(['git', 'reset', '--mixed', 'FETCH_HEAD'], check=True)
+if not (ROOT / 'tools/preflight.py').is_file():
+    raise RuntimeError('This checkout predates preflight. Set UPDATE_CODE=True and rerun before training.')
+revision = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD'], text=True).strip()
+print('Source commit:', revision)
 print(ROOT)
 """),
         nbf.new_code_cell("""# Colab already supplies a CUDA-capable PyTorch; keep that installation.
