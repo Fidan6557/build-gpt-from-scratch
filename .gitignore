@@ -6,5 +6,6 @@ checkpoints/
 tmp/
 output/
 *.zip
+!/reference-materials/gpt_from_scratch_anonymized_reference.zip
 *.bundle
 

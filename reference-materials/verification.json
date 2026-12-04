@@ -1,0 +1,52 @@
+{
+  "source": "https://github.com/Nurana100/gpt-from-scratch",
+  "commit": "a31413a0edbea76cc130c23f97135dc8cd5a964e",
+  "report_pages": 3,
+  "reflection_answers_present": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+  ],
+  "runs": {
+    "S": {
+      "evaluation_rows": 30,
+      "final_step": 3000
+    },
+    "M": {
+      "evaluation_rows": 30,
+      "final_step": 3000
+    },
+    "L": {
+      "evaluation_rows": 30,
+      "final_step": 3000
+    },
+    "A1": {
+      "evaluation_rows": 30,
+      "final_step": 3000
+    },
+    "A2": {
+      "evaluation_rows": 30,
+      "final_step": 3000
+    },
+    "A3": {
+      "evaluation_rows": 30,
+      "final_step": 3000
+    },
+    "A4": {
+      "evaluation_rows": 30,
+      "final_step": 3000
+    },
+    "A5": {
+      "evaluation_rows": 30,
+      "final_step": 3000
+    }
+  },
+  "copy_type": "anonymized third-party reference",
+  "redacted_fields": [
+    "visible report author",
+    "PDF author metadata",
+    "personal name in git_log.txt"
+  ]
+}
