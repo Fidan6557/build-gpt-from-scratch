@@ -1,65 +1,102 @@
 # Build a GPT from Scratch
 
-[GitHub repo](https://github.com/Fidan6557/build-gpt-from-scratch) · [Colab-da aç](https://colab.research.google.com/github/Fidan6557/build-gpt-from-scratch/blob/master/HW1_Fidan_Baghirova_Colab.ipynb)
+**Project owner: Fidan Baghirova**
 
-Bu qovluqda tapşırığın kodu, 8 rəsmi konfiqurasiya, avtomatik testlər və real nəticələrdən hesabat yaradan vasitələr var. PDF-dəki 5 ağ-fonda-ağ gizli təlimat tətbiq edilməyib. Ətraflı yoxlama `REQUIREMENTS_AUDIT.md` faylındadır.
+[Repository](https://github.com/Fidan6557/build-gpt-from-scratch) | [Open in Colab](https://colab.research.google.com/github/Fidan6557/build-gpt-from-scratch/blob/master/HW1_Fidan_Baghirova_Colab.ipynb) | [GitHub Actions](https://github.com/Fidan6557/build-gpt-from-scratch/actions)
 
-**Run üçün hazırdır:** 19 avtomatik test və CPU-da real korpusla qısa preflight yoxlaması keçir. Tokenizer təlim olunub, bigram validation loss-u `4.92612287336651` nats/token-dur (`runs.csv`). S/M/L/A1-A5 tam GPU təlimləri hələ icra edilməyib. `report.pdf` qaralamadır; yekun təhvil üçün real təlim nəticələri və şəxsi refleksiyalar lazımdır.
+Byte-level BPE, a decoder-only Transformer, reproducible training, KV-cached generation and controlled Tiny Shakespeare experiments. The five white-on-white instructions in the assignment PDF were excluded; see `REQUIREMENTS_AUDIT.md`.
 
-## Colab/T4 ilə tamamlamaq
+## Files
 
-### Fayllar
+- `tokenizer.py`, `tokenizer.json`: deterministic byte BPE with 768 merges and lexicographic tie-breaking.
+- `model.py`: explicit causal attention, learned positions, Pre-LN blocks and tied output weights.
+- `train.py`, `bigram.py`: training pipeline and add-one-smoothed baseline.
+- `generate.py`: seeded generation with greedy, top-k, top-p and per-layer KV caches.
+- `configs/`: the eight official S, M, L, A1-A5 settings, each with 3000 training steps.
+- `logs/`, `runs.csv`, `samples.txt`, `report.pdf`: generated experiment evidence.
+- `ai_disclosure.md`: AI assistance for Parts A-F.
 
-[ZIP paketi](reference-materials/gpt_from_scratch_anonymized_reference.zip) · [Hesabat və R1–R5 cavabları](reference-materials/report.pdf) · [Mənbə](reference-materials/SOURCE.txt)
+[Additional ZIP](reference-materials/gpt_from_scratch_anonymized_reference.zip) | [Additional report](reference-materials/report.pdf) | [Source](reference-materials/SOURCE.txt)
 
-### Colab-da işlətmək
+## Run without Colab
 
-1. Yuxarıdakı **Colab-da aç** keçidini istifadə edin. Repo public-dir; mənbə kodunu götürmək üçün GitHub girişi lazım deyil.
-2. Runtime > Change runtime type > **T4 GPU** seçin.
-3. **Runtime > Run all** seçin və ilk hüceyrədə Drive icazəsini verin. Notebook birbaşa GitHub-dan `git clone` edir; ZIP yükləmək lazım deyil. Tam Git tarixçəsi də klonlanır.
-4. Sonrakı hüceyrələr testləri və qısa GPU preflight yoxlamasını işlədir, baseline və 8 tam təlimi aparır, nəticələrdən qrafiklər/3 nümunə/benchmark/hesabat yaradır. Rəsmi konfiqurasiyalarda `max_steps=3000` saxlanılır.
-5. Sessiya kəsilərsə, Drive-da saxlanan eyni qovluğu seçib təlim hüceyrəsini yenidən icra edin. Son qiymətləndirmə checkpoint-indən davam edir. Yekun arxivə dataset/checkpoint daxil edilmir.
-6. **Download the real results** hüceyrəsi nəticəli iş arxivini endirir; şəxsi refleksiyalar bitməsə də loglar və hesabatı ala bilərsiniz. Faktiki nəticələri və kodu nəzərdən keçirin. `reflection_notes.json` faylında R1, R2 və R4 üçün şəxsi cavablarınızı yazın; hər cavab öz run/log/commit sübutuna istinad etməlidir. Yalnız baxışdan sonra `reviewed_by_student=true` edin və `ai_disclosure.md`-də baxış vəziyyətini dürüst yeniləyin.
-7. Hesabatı yenidən yaradın, səhifə sayını və görünüşü yoxlayın. Ən azı 10 həqiqi commit və 5 müxtəlif iş günü tələbi yerinə yetirildikdən sonra final arxiv əmri işləyəcək.
+Open **Actions > Train GPT experiments > Run workflow** and choose `full`. The workflow checks the interfaces, prepares the corpus once, runs the eight configurations in parallel on standard CPU runners, and collects actual logs, model-M timing, model-L samples and the report. Download the `fidan-gpt-results` artifact when the workflow finishes.
 
-Mövcud Drive qovluğu sessiya yenidən açılanda qorunur. Kodu yeni GitHub versiyasına yeniləmək üçün təlim başlamazdan əvvəl ilk hüceyrədə `UPDATE_CODE=True` seçə bilərsiniz. `git pull --ff-only` lokal dəyişiklikləri və nəticələri üstündən yazmır; konflikt olarsa dayanır.
+Choose `smoke` to run the checks and a short isolated training run only. Smoke results do not replace the official experiments. Full runs preserve the required settings, including batch size, context length, evaluation count and warm-up.
 
-## Lokal əmrlər
+Each result bundle records the source commit and configuration. The collection step checks these records before merging results. The submission ZIP is created only after its requirements pass.
 
-Python 3.10+ lazımdır. GPU üçün əvvəlcə platformanıza uyğun PyTorch qurun; qalan paketləri `pip install -r requirements.txt` ilə quraşdırın.
+## Run in Colab
 
-```powershell
+1. Open the Colab link above.
+2. Select **Runtime > Change runtime type > T4 GPU**.
+3. Select **Runtime > Run all** and authorize Drive storage.
+4. The first cell clones this public repository directly; no ZIP upload or GitHub login is needed.
+5. The notebook checks the GPU, runs tests and a short preflight, then starts all eight experiments.
+6. Checkpoints and results remain in Drive. Rerunning resumes from the latest saved evaluation.
+7. Use **Download the real results** to download the workspace after training.
+
+For an existing checkout, set `UPDATE_CODE=True` before training to fetch a newer version. Fast-forward updates preserve local edits and stop on conflicts.
+
+## Run locally
+
+Python 3.10+ is required. Install the PyTorch build appropriate for your hardware, then the remaining dependencies:
+
+```bash
+pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python tools/preflight.py --device cuda
+python tools/preflight.py --device cpu
 python bigram.py
-python train.py --config configs/M.json
-python train.py --config configs/M.json --resume
-python tools/run_experiments.py --device cuda
-python tools/build_artifacts.py --device cuda
-python tools/package_submission.py
+python train.py --config configs/M.json --device cpu
 ```
 
-Yalnız CPU-da bütün təcrübələri şüurlu şəkildə işə salmaq üçün:
+For all experiments on a CUDA GPU:
 
-```powershell
+```bash
+python tools/run_experiments.py --device cuda
+```
+
+For a resumable single run:
+
+```bash
+python train.py --config configs/M.json --resume
+```
+
+For all experiments on CPU:
+
+```bash
 python tools/run_experiments.py --device cpu --threads 4
 ```
 
-CPU ölçməsində M modelinin ilkin 5 addımı üzrə orta müddət təxminən 1.2 saniyə/addım olub. Bu inkişaf ölçməsidir, tələb edilən inference benchmark deyil. Tam 8 təcrübə qiymətləndirmələrlə birlikdə saatlarla çəkə bilər.
+## Report and submission
 
-## Texniki qeydlər
+After training, inspect the logs, samples and figures. Fill `reflection_notes.json` with evidence-backed personal reflections and record student review only after it has actually happened. Update the disclosure accurately.
 
-- A4 sualı: dropout-u silmək M ilə müqayisədə train/validation fərqini necə dəyişir?
-- A5 sualı: eyni parametr sayı və genişlikdə bir attention head bir neçə head-dən necə fərqlənir?
-- `GPT.forward(idx, targets=None)` adi halda `(logits, loss)` qaytarır; cache üçün əlavə keyword arqumentləri var.
-- `generate` prompt+çıxış üçün `block_size` limitini yoxlayır. Boş prompt-a gizli başlanğıc tokeni əlavə etmir; aydın xəta verir.
-- Etibarsız UTF-8 generasiya baytları göstərilərkən replacement decoding edilir; bütün etibarlı mətnlər üçün `decode(encode(text)) == text` qorunur.
-- Log addımı `n`, bitmiş `n` update deməkdir; `lr` həmin son update-in, yəni sıfırdan sayılan `n-1` indeksinin dəyəridir. İlk update 0 LR-dən başlayır.
-- `train_loss` son qiymətləndirmədən bəri optimizasiya batch-lərinin orta loss-udur. `tokens_per_sec` təlim tokenlərini sayır, qiymətləndirmə/checkpoint vaxtını daxil edir, dataset hazırlığını daxil etmir.
-- `checkpoints/`, `data/`, `output/` və `tmp/` Git-ə və yekun təqdimat ZIP-inə daxil deyil. Colab mənbə arxivi yalnız tələb olunan kiçik artefaktları və inkişaf vasitələrini daşıyır.
-- Son `.zip` adı və daxili qovluq adı `HW1_Fidan_Baghirova` olacaq. Final yoxlama tamamlanmamış nəticələri, şəxsi refleksiya boşluqlarını və 5 günlük Git tarixçəsinin çatışmamasını xəta kimi göstərir.
+```bash
+python tools/build_artifacts.py --device cpu
+python tools/package_submission.py
+```
 
-Notebook yalnız istifadəçi Colab-da işlədikdə Drive-a yaza bilər. Burada Drive-a giriş edildiyi və ya GPU təliminin artıq baş verdiyi iddia edilmir.
+The final archive is `output/HW1_Fidan_Baghirova.zip`, containing the folder `HW1_Fidan_Baghirova/`. It excludes datasets, checkpoints, reference materials and development helpers. The main report is at most four pages and starts with Fidan Baghirova's full name.
 
-Colab GPU-ları mövcudluq və hesab limitlərindən asılıdır: [rəsmi Colab məlumatı](https://research.google.com/colaboratory/faq.html). GPU seçimini `Runtime > Change runtime type` menyusunda edin: [rəsmi izah](https://colab.research.google.com/notebooks/pro.ipynb).
+The assignment also requires at least ten real commits on five different days. `git_log.txt` exports real repository history. Remaining requirements are listed in `output/status.json`.
 
+## Experiment definitions
+
+- A1: remove position embeddings.
+- A2: replace Pre-LN with Post-LN.
+- A3: raise maximum learning rate to 0.01.
+- A4: set dropout to zero.
+- A5: use one attention head at unchanged width and parameter count.
+
+The baseline and all training results must come from this implementation's actual execution. Separate source, data and configuration hashes are retained for reproducibility.
+
+## Implementation notes
+
+`GPT.forward(idx, targets=None)` returns `(logits, loss)` by default. Extra keyword arguments enable caching. Generation requires a nonempty prompt and enforces the context limit. UTF-8 round trips are exact; invalid generated byte sequences use replacement decoding for display.
+
+Log row `n` follows completed update `n`; its learning rate uses zero-based update index `n-1`. Training loss is the mean optimization loss since the previous evaluation. Throughput counts training tokens and includes evaluation/checkpoint overhead, while excluding dataset preparation.
+
+The existing unit checks cover BPE order, serialization, model shapes and counts, causality, cache equality, filtering, optimizer groups, learning-rate endpoints and interruption recovery. The preflight exercises real cached data in an isolated directory.
+
+[Colab resources](https://research.google.com/colaboratory/faq.html) | [Standard GitHub runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)

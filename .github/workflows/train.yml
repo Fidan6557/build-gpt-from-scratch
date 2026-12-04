@@ -1,0 +1,145 @@
+name: Train GPT experiments
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Run the official experiments or only the smoke checks
+        required: true
+        default: full
+        type: choice
+        options:
+          - full
+          - smoke
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUNBUFFERED: "1"
+  CUBLAS_WORKSPACE_CONFIG: ":4096:8"
+
+jobs:
+  prepare:
+    name: Check interfaces and prepare real data
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy matplotlib reportlab pymupdf nbformat
+      - name: Run correctness checks
+        run: python -m unittest discover -s tests -v
+      - name: Prepare corpus and run isolated preflight
+        run: python tools/preflight.py --device cpu
+      - name: Measure the real bigram baseline
+        run: python bigram.py
+      - uses: actions/upload-artifact@v7.0.2
+        if: inputs.mode == 'full'
+        with:
+          name: data-cache
+          path: |
+            data/
+            tokenizer.json
+            runs.csv
+          retention-days: 1
+          if-no-files-found: error
+
+  train:
+    name: Train ${{ matrix.run_id }}
+    needs: prepare
+    if: inputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        run_id: [S, M, L, A1, A2, A3, A4, A5]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install CPU training dependencies
+        run: |
+          python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: data-cache
+      - name: Train the unchanged official configuration
+        run: python train.py --config configs/${{ matrix.run_id }}.json --device cpu --threads 4
+      - name: Export verified experiment evidence
+        if: always()
+        run: python tools/ci_artifacts.py export --run-id ${{ matrix.run_id }} --output bundle/${{ matrix.run_id }}
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: run-${{ matrix.run_id }}
+          path: bundle/${{ matrix.run_id }}/
+          retention-days: 1
+          if-no-files-found: error
+
+  collect:
+    name: Build Fidan's report from verified results
+    needs: [prepare, train]
+    if: always() && inputs.mode == 'full' && needs.prepare.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install report dependencies
+        run: |
+          python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy matplotlib reportlab pymupdf nbformat
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: data-cache
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: run-*
+          path: collected
+          merge-multiple: false
+      - name: Verify and merge experiments
+        run: python tools/ci_artifacts.py collect --inputs collected
+      - name: Generate measured samples, benchmark and report
+        run: |
+          python tools/build_artifacts.py --device cpu
+          python tools/package_submission.py --workspace
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: fidan-gpt-results
+          path: |
+            output/HW1_Fidan_Baghirova_workspace.zip
+            output/status.json
+            output/figures/
+            report.pdf
+            runs.csv
+            logs/
+            samples.txt
+            checkpoints/M_best.pt
+            checkpoints/L_best.pt
+          retention-days: 1
+          if-no-files-found: error
+

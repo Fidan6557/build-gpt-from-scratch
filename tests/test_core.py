@@ -40,7 +40,7 @@ class TokenizerTests(unittest.TestCase):
             tok.save(path)
             restored = BPETokenizer.load(path)
         self.assertEqual(tok.merges, restored.merges)
-        for text in ["", "banana", "Salam, Fidan!", "\u0259\u015f\u00e7\u011f\u0131\u00f6\u00fc \U0001f680", "a\x00b", "\u4e2d\u6587"]:
+        for text in ["", "banana", "Hello, Fidan!", "\u0259\u015f\u00e7\u011f\u0131\u00f6\u00fc \U0001f680", "a\x00b", "\u4e2d\u6587"]:
             self.assertEqual(restored.decode(restored.encode(text)), text)
             self.assertEqual(restored.encode(text), tok.encode(text))
 
@@ -184,6 +184,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(train.learning_rate(100, cfg), .0005)
         self.assertEqual(train.learning_rate(200, cfg), .001)
         self.assertAlmostEqual(train.learning_rate(3000, cfg), .0001)
+        self.assertAlmostEqual(train.learning_rate(2999, cfg), .0001)
         model = GPT(GPTConfig(vocab_size=17, block_size=8, n_layer=1, n_head=1, n_embd=8))
         optimizer = train.make_optimizer(model, .001)
         self.assertEqual(optimizer.defaults["betas"], (.9, .95))

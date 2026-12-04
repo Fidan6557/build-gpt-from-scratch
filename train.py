@@ -95,8 +95,10 @@ def learning_rate(step, config):
     maximum = config["max_lr"]
     if warmup > 0 and step < warmup:
         return maximum * step / warmup
-    progress = min(1.0, max(0.0, (step - warmup) / (max_steps - warmup)))
     minimum = 0.1 * maximum
+    if step >= max_steps - 1:
+        return minimum
+    progress = min(1.0, max(0.0, (step - warmup) / max(1, max_steps - 1 - warmup)))
     return minimum + 0.5 * (maximum - minimum) * (1 + math.cos(math.pi * progress))
 
 
