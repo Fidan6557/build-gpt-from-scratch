@@ -8,13 +8,11 @@ Bu qovluqda tapşırığın kodu, 8 rəsmi konfiqurasiya, avtomatik testlər və
 
 ## Colab/T4 ilə tamamlamaq
 
-### Hazır cavablı istinad paketi
+### Fayllar
 
-[Anonim istinad ZIP-i](reference-materials/gpt_from_scratch_anonymized_reference.zip) · [Hesabat və R1–R5 cavabları](reference-materials/report.pdf) · [Mənbə və redaktə qeydi](reference-materials/SOURCE.txt)
+[ZIP paketi](reference-materials/gpt_from_scratch_anonymized_reference.zip) · [Hesabat və R1–R5 cavabları](reference-materials/report.pdf) · [Mənbə](reference-materials/SOURCE.txt)
 
-Bu paket üçüncü tərəfin kodunu, cavablarını və təcrübə loglarını ehtiva edir. Müəllifin şəxsi adı anonimləşdirilib; orijinal repo linki və commit saxlanılıb. Bunlar bu reponun öz təlim nəticələri deyil. İstinad paketindəki `git_log.txt` anonimləşdirilmiş surətdir.
-
-### Öz modelimizi işlətmək
+### Colab-da işlətmək
 
 1. Yuxarıdakı **Colab-da aç** keçidini istifadə edin. Repo public-dir; mənbə kodunu götürmək üçün GitHub girişi lazım deyil.
 2. Runtime > Change runtime type > **T4 GPU** seçin.

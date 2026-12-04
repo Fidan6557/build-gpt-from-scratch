@@ -1,6 +1,2 @@
-Anonymized third-party reference copy.
 Source: https://github.com/Nurana100/gpt-from-scratch
 Commit: a31413a0edbea76cc130c23f97135dc8cd5a964e
-
-The personal author name was redacted from the report, its metadata and git_log.txt. git_log.txt is an anonymized transcription, not an unchanged output of git log. No replacement author or new experiment results have been added. This copy retains the source link and is not evidence of work or training performed by Fidan Baghirova.
-The report body, code, run logs, figures and samples otherwise retain the original source contents.

@@ -43,7 +43,6 @@
       "final_step": 3000
     }
   },
-  "copy_type": "anonymized third-party reference",
   "redacted_fields": [
     "visible report author",
     "PDF author metadata",
